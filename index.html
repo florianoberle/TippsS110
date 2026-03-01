@@ -3,173 +3,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tipps Anzeige</title>
+    <title>IV.3 Nachweis Extremstellen</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --accent-color: #3b86fe;
+            --accent-hover: #5397ff;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --tip-bg: #2c2c2c;
+            --sub-tip-bg: #333333;
+            --border-radius: 12px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         body {
-            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif, sans-serif;
-            color: #b3b3b3;
-            background-color: #212020;
-            padding: 20px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 40px 20px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
         }
+
+        h1 {
+            font-weight: 600;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #fff;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+
         .task {
-            margin-bottom: 20px;
+            margin-bottom: 1.5rem;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background-color: var(--surface-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
+
         .task h2 {
+            margin: 0;
+            padding: 18px 25px;
             cursor: pointer;
-            color: #b3b3b3;
-            padding: 10px;
-            background-color: #282828;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: var(--surface-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
         }
+
         .task h2:hover {
-            background-color: #163052;
+            background-color: #252525;
+            color: var(--accent-color);
         }
+
+        .task h2::after {
+            content: '→';
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .active-task h2::after {
+            transform: rotate(90deg);
+        }
+
+        .tip-container {
+            display: none;
+            padding: 10px 20px 20px 20px;
+            border-top: 1px solid #333;
+        }
+
+        .active-task .tip-container {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
         .tip {
-            background-color: #383838;
-            /* border: 1px solid #ddd; */
-            padding: 10px;
-            margin-bottom: 10px;
+            background-color: var(--tip-bg);
+            padding: 15px;
+            margin-top: 12px;
             cursor: pointer;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
-            display: none; /* Tipps sind standardmäßig ausgeblendet */
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            border: 1px solid transparent;
         }
+
         .tip:hover {
-            background-color: #575757;
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            background-color: #353535;
         }
+
+        /* Highlight für aktive/geöffnete Untertipps */
+        .sub-tip.active-sub {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
         .tip-content {
             display: none;
-            padding-top: 10px;
-            color: rgb(235, 235, 235);
+            margin-top: 10px;
+            color: var(--text-primary);
         }
-        .tip-content.show {
-            display: block;
+
+        /* Die Klasse .show sorgt für Sichtbarkeit */
+        .show {
+            display: block !important;
+            animation: slideDown 0.3s ease;
         }
-        .active-task .tip {
-            display: block; /* Tipps der aktiven Teilaufgabe anzeigen */
+
+        /* Wenn der Inhalt eingeblendet ist, soll das übergeordnete Label blau werden */
+        .sub-tip:has(> .tip-content.show) {
+            color: var(--accent-color);
+            font-weight: 600;
         }
+
+        .sub-tip {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: var(--sub-tip-bg);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            color: #fff; /* Standardfarbe für die Überschrift */
+        }
+
+        /* Text innerhalb des Tipps wieder normal färben */
+        .sub-tip .tip-content {
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .expand-button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .expand-button:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ins { text-decoration: underline; color: #ff5252; }
     </style>
-     <!-- MathJax einbinden -->
+
      <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
      <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-<h1>Tipps und Lösungen zum Arbeitsauftrag</h1>
-<strong></strong>
 
-<!-- A3 -->
+<h1>Tipps S. 110</h1>
+
 <div class="task" id="task-a">
-    <h2 onclick="showTask('a')">S. 80, A3</h2>
-    <div class="tip" onclick="toggleTip('a')">
-        <strong>Tipp</strong>
-        <div class="tip-content" id="a">Die Stützvektoren sind bei beiden Geraden identisch. Es muss also nur überprüft werden, ob die Richtungsvektoren Vielfache voneinander sind.</div>
-    </div>
-    <div class="tip" onclick="toggleTip('a2')">
-        <strong>Lösung a)</strong>
-        <div class="tip-content" id="a2">Ja, die Geraden sind identisch. Sie haben den gleichen Stützvektor und die Richtungsvektoren sind Vielfache voneinander, da
-            \[-0,5 \cdot \left(\begin{matrix} 2 \\ 2 \\-2 \end{matrix} \right) = \left(\begin{matrix} -1 \\ -1 \\1 \end{matrix} \right)\,\]
+    <h2 onclick="showTask('a')">A17</h2>
+    <div class="tip-container">
+        <div class="tip" onclick="toggleTip(event, 'a1')">
+            Aufgabe a)
+            <div class="tip-content" id="a1">
+                <div class="sub-tip" onclick="toggleTip(event, 'a1_sub')">
+                    Tipp 1 (Nachweis)
+                    <div class="tip-content" id="a1_sub">
+                        Zeige, dass \(K'(x)\) keine Nullstellen besitzt.
+                    </div>
+                </div>
+                <div class="sub-tip" onclick="toggleTip(event, 'a1_sub2')">
+                    Tipp 2 (Begründung)
+                    <div class="tip-content" id="a1_sub2">
+                        Begründe, warum K(x) monoton wachsend ist. Daraus folgt dann automatisch, dass \(K(x)\) keine EST besitzen kann.
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-    <div class="tip" onclick="toggleTip('a3')">
-        <strong>Lösung b)</strong>
-        <div class="tip-content" id="a3">Nein, die Geraden sind <ins>nicht</ins> identisch. Sie haben zwar den gleichen Stützvektor aber die Richtungsvektoren sind keine Vielfachen voneinander (d.h. es gibt keine Zahl \(r\), sodass \( r \cdot \left(\begin{matrix} 1 \\ 2 \\3 \end{matrix} \right) = \left(\begin{matrix} 2 \\ 3 \\4 \end{matrix} \right)\) gilt.)
+        <div class="tip" onclick="toggleTip(event, 'a2')">
+            Aufgabe b)
+            <div class="tip-content" id="a2">
+                <div class="sub-tip" onclick="toggleTip(event, 'a2_sub')">
+                    Tipp 1
+                    <div class="tip-content" id="a2_sub">
+                        Der Gewinn \(G\) setzt sich aus dem Erlös (Verdienst durch Verkauf) abzüglich der Kosten zusammen.
+                    </div>
+                </div>
+                <div class="sub-tip" onclick="toggleTip(event, 'a2_sub2')">
+                    Zwischenergebnis von \(G(x)\)
+                    <div class="tip-content" id="a2_sub2">
+                        \[\begin{aligned}
+                            G(x) &= 11\,934\cdot x - K(x) \\
+                            G(x) &= -x^3+3x^2+11\,904x-40
+                        \end{aligned}
+                        \]
+                    </div>
+                </div>
+            </div>
         </div>
+        <button class="expand-button" onclick="expandAllInTask(this, 'task-a')">Alle Tipps von A17 anzeigen</button>
     </div>
 </div>
-
-<!-- Teilaufgabe A4 -->
-<div class="task" id="task-A4">
-    <h2 onclick="showTask('A4')">S. 80, A4</h2>
-    <div class="tip" onclick="toggleTip('A4')">
-        <strong>Tipp zu a)</strong>
-        <div class="tip-content" id="A4">Multipliziere den Richtungsvektor mit einer beliebigen Zahl, um ein Vielfaches von ihm zu erhalten. Dadurch wird noch immer die gleiche Gerade beschrieben.</div>
-    </div>
-    <div class="tip" onclick="toggleTip('A42')">
-        <strong>Lösung a)</strong>
-        <div class="tip-content" id="A42">Mehrere Lösungen möglich, z.B. 
-            \[g: \vec{x} = \left(\begin{matrix} 0 \\ 1 \\0 \end{matrix}\right) +t \cdot \left(\begin{matrix} 2 \\ 2 \\-1 \end{matrix} \right)\]
-        </div>
-    </div>
-    <div class="tip" onclick="toggleTip('A43')">
-        <strong>Tipp zu b)</strong>
-        <div class="tip-content" id="A43">Setzt man in die Geradengleichung eine beliebige Zahl für \(t\) ein (z.B. \(t=1\)), so erhält man einen weiteren Punkt, der auf der Geraden liegt. Wähle diesen als neuen Stützvektor.</div>
-    </div>
-    <div class="tip" onclick="toggleTip('A44')">
-        <strong>Lösung b)</strong>
-        <div class="tip-content" id="A44">Mehrere Lösungen möglich, z.B. 
-            \[g: \vec{x} = \left(\begin{matrix} 3 \\ 3 \\7 \end{matrix}\right) +t \cdot \left(\begin{matrix} 1 \\ 5 \\3 \end{matrix} \right)\]
-        </div>
-    </div>
-</div>
-
-<!-- Teilaufgabe A5 -->
-<div class="task" id="task-A5">
-    <h2 onclick="showTask('A5')">S. 80, A5</h2>
-    <div class="tip" onclick="toggleTip('A5')">
-        <strong>Lösung zu a)</strong>
-        <div class="tip-content" id="A5">
-         <p>Zeile I: \(~~~~ 1=7-2t ~~~ \Rightarrow t=3\) </p>
-         <p>Zeile II: \(~~~~ 1=3+3t ~~~ \Rightarrow t=-\frac{2}{3} \) ↯</p>
-         <p>\(A\) liegt somit <ins>nicht</ins> auf \(g\).</p>
-        <p>(Hinweis: Wenn bereits in Zeile II ein Widerspruch auftritt, muss Zeile III erst gar nicht überprüft werden.)</p>
-        </div>
-    </div>
-    <div class="tip" onclick="toggleTip('A5b')">
-        <strong>Lösung zu b)</strong>
-        <div class="tip-content" id="A5b">
-         <p>Zeile I: \(~~~~ 2=7+5t ~~~ \Rightarrow t=-1\) </p>
-         <p>Zeile II: \(~~~~ 3=0-3t ~~~ \Rightarrow t=-1 \) ✓</p>
-         <p>Zeile III: \(~~~~ -1=4+5t ~~~ \Rightarrow t=-1 \) ✓</p>
-         <p>\(A\) liegt somit auf \(g\).</p>
-        </div>
-    </div>
-    <div class="tip" onclick="toggleTip('A5c')">
-        <strong>Lösung zu c)</strong>
-        <div class="tip-content" id="A5c">
-         <p>Zeile I: \(~~~~ -8=t ~~~ \Rightarrow t=-8\) </p>
-         <p>Zeile II: \(~~~~ -3=t ~~~ \Rightarrow t=-3 \) ↯</p>
-         <p>\(A\) liegt somit <ins>nicht</ins> auf \(g\).</p>
-        </div>
-    </div>
-    <div class="tip" onclick="toggleTip('A5d')">
-        <strong>Lösung zu d)</strong>
-        <div class="tip-content" id="A5d">
-         <p>Zeile I: \(~~~~ 17=8+3t ~~~ \Rightarrow t=3\) </p>
-         <p>Zeile II: \(~~~~ 10=1+2t ~~~ \Rightarrow t=4,5 \) ↯</p>
-         <p>\(A\) liegt somit <ins>nicht</ins> auf \(g\).</p>
-        </div>
-    </div>
-</div>
-
 
 <script>
-    // Funktion zum Anzeigen oder Ausblenden der Tipps einer bestimmten Teilaufgabe
     function showTask(taskId) {
         const taskElement = document.getElementById(`task-${taskId}`);
-
-        // Überprüfen, ob die Teilaufgabe bereits aktiv ist
-        if (taskElement.classList.contains('active-task')) {
-            // Wenn aktiv, ausblenden
-            taskElement.classList.remove('active-task');
-        } else {
-            // Alle Teilaufgaben ausblenden
-            document.querySelectorAll('.task').forEach(task => {
-                task.classList.remove('active-task');
-            });
-            // Gewählte Teilaufgabe anzeigen
-            taskElement.classList.add('active-task');
-        }
+        const isActive = taskElement.classList.contains('active-task');
+        
+        document.querySelectorAll('.task').forEach(t => t.classList.remove('active-task'));
+        if (!isActive) taskElement.classList.add('active-task');
     }
 
-    // Funktion zum Aufdecken der Tipps
-    function toggleTip(id) {
-        var content = document.getElementById(id);
+    function toggleTip(event, id) {
+        event.stopPropagation();
+        const content = document.getElementById(id);
         content.classList.toggle('show');
     }
 
-    // Standardmäßig die erste Teilaufgabe anzeigen
-    // showTask('a');
+    function expandAllInTask(btn, taskId) {
+        const task = document.getElementById(taskId);
+        const allTipContents = task.querySelectorAll('.tip-content');
+        
+        const anyHidden = Array.from(allTipContents).some(content => !content.classList.contains('show'));
+
+        if (anyHidden) {
+            allTipContents.forEach(content => content.classList.add('show'));
+            btn.textContent = "Alle Tipps von A17 ausblenden";
+        } else {
+            allTipContents.forEach(content => content.classList.remove('show'));
+            btn.textContent = "Alle Tipps von A17 anzeigen";
+        }
+    }
 </script>
 
 </body>
